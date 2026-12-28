@@ -1,0 +1,20 @@
+{
+  "name": "Miller Family Meal Plan",
+  "short_name": "Meal Plan",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f37d.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f37d.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
