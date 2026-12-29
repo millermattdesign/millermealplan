@@ -15,6 +15,11 @@
       outline-offset: -2px;
       background-color: rgba(99, 102, 241, 0.08) !important;
     }
+    .drag-over-side {
+      outline: 2px dashed #14b8a6;
+      outline-offset: -2px;
+      background-color: rgba(20, 184, 166, 0.1) !important;
+    }
     .strikethrough-meal {
       text-decoration: line-through;
       opacity: 0.65;
@@ -42,7 +47,7 @@
               Connecting...
             </span>
           </div>
-          <p class="text-xs text-slate-500">Drag dinners onto days, click on mobile to assign, and sync groceries automatically.</p>
+          <p class="text-xs text-slate-500">Drag dinners and sides onto days, click on mobile to assign, and sync groceries automatically.</p>
         </div>
       </div>
 
@@ -53,6 +58,7 @@
           <button id="nextWeekBtn" class="px-2.5 py-1 text-sm font-medium text-slate-700 hover:bg-white hover:shadow-sm rounded-md transition">Next →</button>
         </div>
         <button id="addMealBtn" class="px-3.5 py-1.5 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-sm transition">+ Add Meal</button>
+        <button id="addSideBtn" class="px-3.5 py-1.5 text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm transition">+ Add Side</button>
         <button id="resetWeekBtn" class="px-3 py-1.5 text-sm font-medium bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-lg transition">Reset Week</button>
       </div>
     </div>
@@ -61,7 +67,7 @@
   <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 id="weekRangeLabel" class="text-lg font-bold text-slate-800"></h2>
-      <p class="text-xs text-slate-500">Tip: On mobile, tap a meal in the bank below, then tap a day column to assign it.</p>
+      <p class="text-xs text-slate-500">Tip: On mobile, tap a main dish or side dish below, then tap its matching slot on any day column.</p>
     </div>
 
     <!-- 7-Column Weekly Calendar Grid -->
@@ -70,39 +76,60 @@
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Available Meals Bank -->
-      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Available Meals Bank</h3>
-            <p class="text-xs text-slate-500">Scheduled meals stay listed with strikethrough and day badges so you can reuse them anytime.</p>
+      <!-- Banks Column (Main Meals + Side Dishes) -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Available Meals Bank -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Available Meals Bank</h3>
+              <p class="text-xs text-slate-500">Scheduled meals stay listed with strikethrough and day badges so you can reuse them anytime.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="mealSearch" type="text" placeholder="Search meals..." class="text-sm px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white w-40 sm:w-48" />
+              <select id="categoryFilter" class="text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white">
+                <option value="All">All Categories</option>
+                <option value="Chicken">Chicken</option>
+                <option value="Beef">Beef</option>
+                <option value="Seafood">Seafood</option>
+                <option value="Pasta">Pasta</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Quick & Easy">Quick & Easy</option>
+              </select>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="mealSearch" type="text" placeholder="Search meals..." class="text-sm px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white w-40 sm:w-48" />
-            <select id="categoryFilter" class="text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white">
-              <option value="All">All Categories</option>
-              <option value="Chicken">Chicken</option>
-              <option value="Beef">Beef</option>
-              <option value="Seafood">Seafood</option>
-              <option value="Pasta">Pasta</option>
-              <option value="Vegetarian">Vegetarian</option>
-              <option value="Quick & Easy">Quick & Easy</option>
-            </select>
+          <div id="selectedMealBanner" class="hidden px-5 py-2 bg-indigo-50 border-b border-indigo-200 flex items-center justify-between text-xs text-indigo-800">
+            <span>Selected Main: <strong id="selectedMealName"></strong> — now tap any day's Main Dish slot above to assign it.</span>
+            <button id="cancelSelectBtn" class="font-semibold underline hover:text-indigo-950">Cancel</button>
           </div>
-        </div>
-        <div id="selectedMealBanner" class="hidden px-5 py-2 bg-indigo-50 border-b border-indigo-200 flex items-center justify-between text-xs text-indigo-800">
-          <span>Selected: <strong id="selectedMealName"></strong> — now tap any day column above to assign it.</span>
-          <button id="cancelSelectBtn" class="font-semibold underline hover:text-indigo-950">Cancel</button>
-        </div>
-        <div id="mealsBank" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto"></div>
-      </section>
+          <div id="mealsBank" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto"></div>
+        </section>
+
+        <!-- Available Side Dishes Bank -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-teal-50/50">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Available Side Dishes Bank</h3>
+              <p class="text-xs text-slate-500">Pick a side dish for any day—ingredients are added to your shopping list automatically.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="sideSearch" type="text" placeholder="Search sides..." class="text-sm px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-400 bg-white w-40 sm:w-48" />
+            </div>
+          </div>
+          <div id="selectedSideBanner" class="hidden px-5 py-2 bg-teal-50 border-b border-teal-200 flex items-center justify-between text-xs text-teal-800">
+            <span>Selected Side: <strong id="selectedSideName"></strong> — now tap any day's Side Dish slot above to assign it.</span>
+            <button id="cancelSelectSideBtn" class="font-semibold underline hover:text-teal-950">Cancel</button>
+          </div>
+          <div id="sidesBank" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto"></div>
+        </section>
+      </div>
 
       <!-- Dynamic Shopping List -->
-      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden lg:sticky lg:top-20">
         <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
           <div>
             <h3 class="text-base font-bold text-slate-900">Shopping List</h3>
-            <p class="text-xs text-slate-500">Auto-generated from this week's dinners.</p>
+            <p class="text-xs text-slate-500">Auto-generated from this week's mains & sides.</p>
           </div>
           <div class="flex items-center gap-2">
             <button id="copyListBtn" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm transition">Copy List</button>
@@ -124,12 +151,12 @@
           <button type="submit" class="px-3 py-1.5 text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg transition">Add</button>
         </form>
 
-        <div id="shoppingList" class="p-4 space-y-4 max-h-[540px] overflow-y-auto"></div>
+        <div id="shoppingList" class="p-4 space-y-4 max-h-[640px] overflow-y-auto"></div>
       </section>
     </div>
   </main>
 
-  <!-- Add / Edit Meal Modal -->
+  <!-- Add / Edit Meal or Side Modal -->
   <div id="mealModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -138,12 +165,13 @@
       </div>
       <form id="mealForm" class="p-5 space-y-4 overflow-y-auto flex-1">
         <input type="hidden" id="editMealId" />
+        <input type="hidden" id="editItemType" value="meal" />
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Meal Name</label>
+          <label id="itemNameLabel" class="block text-xs font-semibold text-slate-700 mb-1">Meal Name</label>
           <input id="mealNameInput" type="text" required placeholder="e.g., Tacos" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
+          <div id="categoryFieldWrapper">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
             <select id="mealCategoryInput" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
               <option value="Chicken">Chicken</option>
@@ -156,7 +184,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Prep / Cook Time</label>
-            <input id="mealTimeInput" type="text" placeholder="e.g., 30 min" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+            <input id="mealTimeInput" type="text" placeholder="e.g., 20 min" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
           </div>
         </div>
         <div>
@@ -167,10 +195,10 @@
           <div id="ingredientRows" class="space-y-2"></div>
         </div>
         <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-          <button type="button" id="deleteMealBtn" class="hidden px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition">Delete Meal</button>
+          <button type="button" id="deleteMealBtn" class="hidden px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition">Delete</button>
           <div class="flex items-center gap-2 ml-auto">
             <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
-            <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-sm transition">Save Meal</button>
+            <button type="submit" id="saveModalBtn" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-sm transition">Save Meal</button>
           </div>
         </div>
       </form>
@@ -211,6 +239,15 @@
       { id: "m12", name: "Breakfast for Dinner", category: "Quick & Easy", time: "20 min", ingredients: [{ name: "Eggs", qty: 1, unit: "dozen", aisle: "Dairy & Eggs" }, { name: "Bacon", qty: 1, unit: "pack", aisle: "Meat & Seafood" }, { name: "Pancake mix", qty: 1, unit: "box", aisle: "Pantry" }, { name: "Maple syrup", qty: 1, unit: "bottle", aisle: "Pantry" }] }
     ];
 
+    const DEFAULT_SIDES = [
+      { id: "s1", name: "Garlic Mashed Potatoes", time: "25 min", ingredients: [{ name: "Yukon gold potatoes", qty: 2, unit: "lb", aisle: "Produce" }, { name: "Butter", qty: 4, unit: "tbsp", aisle: "Dairy & Eggs" }, { name: "Garlic", qty: 2, unit: "cloves", aisle: "Produce" }, { name: "Milk", qty: 0.5, unit: "cup", aisle: "Dairy & Eggs" }] },
+      { id: "s2", name: "Roasted Broccoli", time: "20 min", ingredients: [{ name: "Broccoli", qty: 1, unit: "head", aisle: "Produce" }, { name: "Olive oil", qty: 2, unit: "tbsp", aisle: "Pantry" }, { name: "Parmesan cheese", qty: 0.25, unit: "cup", aisle: "Dairy & Eggs" }] },
+      { id: "s3", name: "Caesar Salad", time: "10 min", ingredients: [{ name: "Romaine lettuce", qty: 1, unit: "head", aisle: "Produce" }, { name: "Caesar dressing", qty: 1, unit: "bottle", aisle: "Pantry" }, { name: "Croutons", qty: 1, unit: "bag", aisle: "Bakery" }, { name: "Parmesan cheese", qty: 0.25, unit: "cup", aisle: "Dairy & Eggs" }] },
+      { id: "s4", name: "Mac & Cheese", time: "20 min", ingredients: [{ name: "Elbow macaroni", qty: 1, unit: "box", aisle: "Pantry" }, { name: "Shredded cheddar", qty: 2, unit: "cups", aisle: "Dairy & Eggs" }, { name: "Butter", qty: 2, unit: "tbsp", aisle: "Dairy & Eggs" }, { name: "Milk", qty: 0.5, unit: "cup", aisle: "Dairy & Eggs" }] },
+      { id: "s5", name: "Rice Pilaf", time: "20 min", ingredients: [{ name: "Jasmine rice", qty: 1, unit: "cup", aisle: "Pantry" }, { name: "Chicken broth", qty: 2, unit: "cups", aisle: "Pantry" }, { name: "Butter", qty: 1, unit: "tbsp", aisle: "Dairy & Eggs" }] },
+      { id: "s6", name: "Cornbread", time: "25 min", ingredients: [{ name: "Cornbread mix", qty: 1, unit: "box", aisle: "Pantry" }, { name: "Eggs", qty: 1, unit: "", aisle: "Dairy & Eggs" }, { name: "Milk", qty: 0.5, unit: "cup", aisle: "Dairy & Eggs" }] }
+    ];
+
     const DAY_STYLES = [
       { short: "Mon", headerBg: "bg-indigo-600", badge: "bg-indigo-100 text-indigo-800 border-indigo-200", ring: "ring-indigo-400" },
       { short: "Tue", headerBg: "bg-teal-600", badge: "bg-teal-100 text-teal-800 border-teal-200", ring: "ring-teal-400" },
@@ -242,8 +279,16 @@
 
     const TODAY_STR = "2026-12-28";
     let currentWeekStart = new Date(2026, 11, 28);
-    let state = { meals: [...DEFAULT_MEALS], schedule: {}, checkedItems: {}, extraItems: [] };
+    let state = {
+      meals: [...DEFAULT_MEALS],
+      sides: [...DEFAULT_SIDES],
+      schedule: {},
+      sideSchedule: {},
+      checkedItems: {},
+      extraItems: []
+    };
     let selectedMealIdForMobile = null;
+    let selectedSideIdForMobile = null;
     let docRef = null;
     let isCloudReady = false;
 
@@ -288,7 +333,9 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.meals) && parsed.meals.length > 0) state.meals = parsed.meals;
+          if (Array.isArray(parsed.sides) && parsed.sides.length > 0) state.sides = parsed.sides;
           if (parsed.schedule) state.schedule = parsed.schedule;
+          if (parsed.sideSchedule) state.sideSchedule = parsed.sideSchedule;
           if (parsed.checkedItems) state.checkedItems = parsed.checkedItems;
           if (Array.isArray(parsed.extraItems)) state.extraItems = parsed.extraItems;
         }
@@ -318,8 +365,10 @@
           setSyncBadge("cloud", "Cloud Synced");
           if (snap.exists()) {
             const data = snap.data();
-            state.meals = Array.isArray(data.meals) && data.meals.length > 0 ? data.meals : [...DEFAULT_MEALS];
+            state.meals = Array.isArray(data.meals) && data.meals.length > 0 ? data.meals : state.meals;
+            state.sides = Array.isArray(data.sides) && data.sides.length > 0 ? data.sides : [...DEFAULT_SIDES];
             state.schedule = data.schedule || {};
+            state.sideSchedule = data.sideSchedule || {};
             state.checkedItems = data.checkedItems || {};
             state.extraItems = Array.isArray(data.extraItems) ? data.extraItems : [];
             localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
@@ -338,7 +387,12 @@
       }
     }
 
-    function renderAll() { renderCalendar(); renderMealsBank(); renderShoppingList(); }
+    function renderAll() {
+      renderCalendar();
+      renderMealsBank();
+      renderSidesBank();
+      renderShoppingList();
+    }
 
     function renderCalendar() {
       const dates = getWeekDates();
@@ -351,13 +405,55 @@
         const style = DAY_STYLES[idx];
         const isToday = dateKey === TODAY_STR;
         const meal = state.meals.find(m => m.id === state.schedule[dateKey]);
+        const side = state.sides.find(s => s.id === state.sideSchedule[dateKey]);
         const catStyle = meal ? (CATEGORY_STYLES[meal.category] || CATEGORY_STYLES["Quick & Easy"]) : null;
+
         const col = document.createElement("div");
-        col.className = `flex flex-col rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden min-h-[175px] transition ${isToday ? "ring-2 " + style.ring : ""}`;
-        col.addEventListener("dragover", (e) => { e.preventDefault(); col.classList.add("drag-over"); });
-        col.addEventListener("dragleave", () => col.classList.remove("drag-over"));
-        col.addEventListener("drop", (e) => {
-          e.preventDefault(); col.classList.remove("drag-over");
+        col.className = `flex flex-col rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden min-h-[245px] transition ${isToday ? "ring-2 " + style.ring : ""}`;
+
+        col.innerHTML = `
+          <div class="${style.headerBg} text-white px-3 py-2 flex items-center justify-between">
+            <div>
+              <div class="text-xs uppercase font-bold tracking-wider opacity-90">${style.short}</div>
+              <div class="text-sm font-bold leading-tight">${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div>
+            </div>
+            ${isToday ? `<span class="text-[10px] font-bold uppercase bg-white text-slate-900 px-1.5 py-0.5 rounded-full shadow-xs">Today</span>` : ""}
+          </div>
+          <div class="flex-1 p-2.5 flex flex-col gap-2">
+            <!-- Main Dish Slot -->
+            <div class="main-slot flex-1 flex flex-col rounded-lg transition">
+              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">Main Dish</div>
+              ${meal ? `
+                <div draggable="true" data-meal-id="${meal.id}" data-from-date="${dateKey}" class="scheduled-card cursor-grab active:cursor-grabbing rounded-lg border border-slate-200 border-l-4 ${catStyle.border} ${catStyle.bg} p-2 shadow-xs relative group">
+                  <button data-remove-date="${dateKey}" title="Remove main dish" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-white/80 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center text-xs font-bold shadow-xs transition">&times;</button>
+                  <div class="text-xs font-bold text-slate-900 pr-5 leading-snug">${escapeHtml(meal.name)}</div>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-1">
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${catStyle.pill}">${escapeHtml(meal.category)}</span>
+                    ${meal.time ? `<span class="text-[10px] text-slate-500 font-medium">${escapeHtml(meal.time)}</span>` : ""}
+                  </div>
+                </div>
+              ` : `<div class="flex-1 min-h-[60px] flex items-center justify-center border-2 border-dashed border-slate-200 rounded-lg text-center p-2 text-[11px] text-slate-400">${selectedMealIdForMobile ? "Tap to assign main" : "Drop main dish"}</div>`}
+            </div>
+
+            <!-- Side Dish Slot -->
+            <div class="side-slot flex flex-col rounded-lg transition pt-1 border-t border-slate-100">
+              <div class="text-[10px] uppercase font-bold text-teal-600/80 tracking-wider mb-1">Side Dish</div>
+              ${side ? `
+                <div draggable="true" data-side-id="${side.id}" data-side-from-date="${dateKey}" class="scheduled-side-card cursor-grab active:cursor-grabbing rounded-lg border border-teal-200 border-l-4 border-l-teal-500 bg-teal-50/70 p-2 shadow-xs relative group">
+                  <button data-remove-side-date="${dateKey}" title="Remove side dish" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-white/80 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center text-xs font-bold shadow-xs transition">&times;</button>
+                  <div class="text-xs font-bold text-slate-900 pr-5 leading-snug">${escapeHtml(side.name)}</div>
+                  ${side.time ? `<div class="mt-1 text-[10px] text-teal-700 font-medium">${escapeHtml(side.time)}</div>` : ""}
+                </div>
+              ` : `<div class="min-h-[42px] flex items-center justify-center border-2 border-dashed border-teal-200/80 rounded-lg text-center p-1.5 text-[11px] text-teal-500/80">${selectedSideIdForMobile ? "Tap to assign side" : "Drop side dish"}</div>`}
+            </div>
+          </div>`;
+
+        // Main slot drag/drop & click
+        const mainSlot = col.querySelector(".main-slot");
+        mainSlot.addEventListener("dragover", (e) => { e.preventDefault(); mainSlot.classList.add("drag-over"); });
+        mainSlot.addEventListener("dragleave", () => mainSlot.classList.remove("drag-over"));
+        mainSlot.addEventListener("drop", (e) => {
+          e.preventDefault(); mainSlot.classList.remove("drag-over");
           const draggedMealId = e.dataTransfer.getData("text/meal-id");
           const fromDate = e.dataTransfer.getData("text/from-date");
           if (!draggedMealId) return;
@@ -369,33 +465,47 @@
           } else { state.schedule[dateKey] = draggedMealId; }
           saveState(); renderAll();
         });
-        col.addEventListener("click", (e) => {
+        mainSlot.addEventListener("click", (e) => {
           if (selectedMealIdForMobile && !e.target.closest("button")) {
             state.schedule[dateKey] = selectedMealIdForMobile;
             selectedMealIdForMobile = null; updateSelectedBanner(); saveState(); renderAll();
           }
         });
-        col.innerHTML = `
-          <div class="${style.headerBg} text-white px-3 py-2 flex items-center justify-between">
-            <div><div class="text-xs uppercase font-bold tracking-wider opacity-90">${style.short}</div><div class="text-sm font-bold leading-tight">${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div></div>
-            ${isToday ? `<span class="text-[10px] font-bold uppercase bg-white text-slate-900 px-1.5 py-0.5 rounded-full shadow-xs">Today</span>` : ""}
-          </div>
-          <div class="flex-1 p-2.5 flex flex-col justify-between">
-            ${meal ? `
-              <div draggable="true" data-meal-id="${meal.id}" data-from-date="${dateKey}" class="scheduled-card cursor-grab active:cursor-grabbing rounded-lg border border-slate-200 border-l-4 ${catStyle.border} ${catStyle.bg} p-2.5 shadow-xs relative group">
-                <button data-remove-date="${dateKey}" title="Remove from day" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-white/80 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center text-xs font-bold shadow-xs transition">&times;</button>
-                <div class="text-sm font-bold text-slate-900 pr-5 leading-snug">${escapeHtml(meal.name)}</div>
-                <div class="mt-2 flex flex-wrap items-center gap-1">
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${catStyle.pill}">${escapeHtml(meal.category)}</span>
-                  ${meal.time ? `<span class="text-[10px] text-slate-500 font-medium">${escapeHtml(meal.time)}</span>` : ""}
-                </div>
-              </div>
-            ` : `<div class="flex-1 flex items-center justify-center border-2 border-dashed border-slate-200 rounded-lg text-center p-2 text-xs text-slate-400">${selectedMealIdForMobile ? "Tap to assign here" : "Drop dinner here"}</div>`}
-          </div>`;
+
+        // Side slot drag/drop & click
+        const sideSlot = col.querySelector(".side-slot");
+        sideSlot.addEventListener("dragover", (e) => { e.preventDefault(); sideSlot.classList.add("drag-over-side"); });
+        sideSlot.addEventListener("dragleave", () => sideSlot.classList.remove("drag-over-side"));
+        sideSlot.addEventListener("drop", (e) => {
+          e.preventDefault(); sideSlot.classList.remove("drag-over-side");
+          const draggedSideId = e.dataTransfer.getData("text/side-id");
+          const fromDate = e.dataTransfer.getData("text/side-from-date");
+          if (!draggedSideId) return;
+          if (fromDate && fromDate !== dateKey) {
+            const existingTarget = state.sideSchedule[dateKey];
+            state.sideSchedule[dateKey] = draggedSideId;
+            if (existingTarget) state.sideSchedule[fromDate] = existingTarget;
+            else delete state.sideSchedule[fromDate];
+          } else { state.sideSchedule[dateKey] = draggedSideId; }
+          saveState(); renderAll();
+        });
+        sideSlot.addEventListener("click", (e) => {
+          if (selectedSideIdForMobile && !e.target.closest("button")) {
+            state.sideSchedule[dateKey] = selectedSideIdForMobile;
+            selectedSideIdForMobile = null; updateSelectedBanner(); saveState(); renderAll();
+          }
+        });
+
         const card = col.querySelector(".scheduled-card");
         if (card) card.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/meal-id", meal.id); e.dataTransfer.setData("text/from-date", dateKey); });
         const removeBtn = col.querySelector("[data-remove-date]");
         if (removeBtn) removeBtn.addEventListener("click", (e) => { e.stopPropagation(); delete state.schedule[dateKey]; saveState(); renderAll(); });
+
+        const sideCard = col.querySelector(".scheduled-side-card");
+        if (sideCard) sideCard.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/side-id", side.id); e.dataTransfer.setData("text/side-from-date", dateKey); });
+        const removeSideBtn = col.querySelector("[data-remove-side-date]");
+        if (removeSideBtn) removeSideBtn.addEventListener("click", (e) => { e.stopPropagation(); delete state.sideSchedule[dateKey]; saveState(); renderAll(); });
+
         grid.appendChild(col);
       });
     }
@@ -422,8 +532,9 @@
         el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/meal-id", meal.id); e.dataTransfer.setData("text/from-date", ""); });
         el.addEventListener("click", (e) => {
           if (e.target.closest("button")) return;
+          selectedSideIdForMobile = null;
           selectedMealIdForMobile = selectedMealIdForMobile === meal.id ? null : meal.id;
-          updateSelectedBanner(); renderCalendar(); renderMealsBank();
+          updateSelectedBanner(); renderCalendar(); renderMealsBank(); renderSidesBank();
         });
         el.innerHTML = `
           <div class="flex items-start justify-between gap-2">
@@ -438,29 +549,82 @@
             <button data-edit-id="${meal.id}" class="text-xs font-medium text-slate-500 hover:text-indigo-700 px-2 py-1 rounded hover:bg-white/80 transition shrink-0">Edit</button>
           </div>
           ${badges.length > 0 ? `<div class="mt-2 flex flex-wrap gap-1">${badges.map(b => `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${b.badge}">${b.short}</span>`).join("")}</div>` : ""}`;
-        el.querySelector("[data-edit-id]").addEventListener("click", (e) => { e.stopPropagation(); openMealModal(meal); });
+        el.querySelector("[data-edit-id]").addEventListener("click", (e) => { e.stopPropagation(); openItemModal("meal", meal); });
+        bank.appendChild(el);
+      });
+    }
+
+    function renderSidesBank() {
+      const search = document.getElementById("sideSearch").value.trim().toLowerCase();
+      const dates = getWeekDates();
+      const sideDayBadges = {};
+      dates.forEach((d, idx) => {
+        const sId = state.sideSchedule[formatDateKey(d)];
+        if (sId) { if (!sideDayBadges[sId]) sideDayBadges[sId] = []; sideDayBadges[sId].push(DAY_STYLES[idx]); }
+      });
+      const filtered = state.sides.filter(s => !search || s.name.toLowerCase().includes(search));
+      const bank = document.getElementById("sidesBank");
+      bank.innerHTML = "";
+      if (filtered.length === 0) { bank.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">No side dishes match your search.</div>`; return; }
+      filtered.forEach(side => {
+        const badges = sideDayBadges[side.id] || [];
+        const el = document.createElement("div");
+        el.draggable = true;
+        el.className = `rounded-xl border border-l-4 border-l-teal-500 bg-teal-50/50 p-3 shadow-xs cursor-grab active:cursor-grabbing transition hover:shadow-md ${selectedSideIdForMobile === side.id ? "ring-2 ring-teal-500 border-teal-400" : "border-slate-200"}`;
+        el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/side-id", side.id); e.dataTransfer.setData("text/side-from-date", ""); });
+        el.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          selectedMealIdForMobile = null;
+          selectedSideIdForMobile = selectedSideIdForMobile === side.id ? null : side.id;
+          updateSelectedBanner(); renderCalendar(); renderMealsBank(); renderSidesBank();
+        });
+        el.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 truncate ${badges.length > 0 ? "strikethrough-meal" : ""}">${escapeHtml(side.name)}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">Side</span>
+                ${side.time ? `<span class="text-[10px] text-slate-500">${escapeHtml(side.time)}</span>` : ""}
+                <span class="text-[10px] text-slate-400">${side.ingredients.length} items</span>
+              </div>
+            </div>
+            <button data-edit-side-id="${side.id}" class="text-xs font-medium text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-white/80 transition shrink-0">Edit</button>
+          </div>
+          ${badges.length > 0 ? `<div class="mt-2 flex flex-wrap gap-1">${badges.map(b => `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${b.badge}">${b.short}</span>`).join("")}</div>` : ""}`;
+        el.querySelector("[data-edit-side-id]").addEventListener("click", (e) => { e.stopPropagation(); openItemModal("side", side); });
         bank.appendChild(el);
       });
     }
 
     function updateSelectedBanner() {
-      const banner = document.getElementById("selectedMealBanner");
+      const mealBanner = document.getElementById("selectedMealBanner");
       const meal = state.meals.find(m => m.id === selectedMealIdForMobile);
-      if (meal) { document.getElementById("selectedMealName").textContent = meal.name; banner.classList.remove("hidden"); }
-      else banner.classList.add("hidden");
+      if (meal) { document.getElementById("selectedMealName").textContent = meal.name; mealBanner.classList.remove("hidden"); }
+      else mealBanner.classList.add("hidden");
+
+      const sideBanner = document.getElementById("selectedSideBanner");
+      const side = state.sides.find(s => s.id === selectedSideIdForMobile);
+      if (side) { document.getElementById("selectedSideName").textContent = side.name; sideBanner.classList.remove("hidden"); }
+      else sideBanner.classList.add("hidden");
     }
 
     function aggregateShoppingItems() {
       const map = new Map();
-      getWeekDates().forEach(d => {
-        const meal = state.meals.find(m => m.id === state.schedule[formatDateKey(d)]);
-        if (!meal) return;
-        meal.ingredients.forEach(ing => {
+      const addIngredients = (item) => {
+        if (!item || !Array.isArray(item.ingredients)) return;
+        item.ingredients.forEach(ing => {
           const key = `${ing.aisle || "Other"}||${ing.name.trim().toLowerCase()}||${(ing.unit || "").trim().toLowerCase()}`;
           if (map.has(key)) map.get(key).qty += Number(ing.qty) || 0;
           else map.set(key, { key, name: ing.name.trim(), qty: Number(ing.qty) || 0, unit: (ing.unit || "").trim(), aisle: ing.aisle || "Other", isExtra: false });
         });
+      };
+
+      getWeekDates().forEach(d => {
+        const key = formatDateKey(d);
+        addIngredients(state.meals.find(m => m.id === state.schedule[key]));
+        addIngredients(state.sides.find(s => s.id === state.sideSchedule[key]));
       });
+
       state.extraItems.forEach(ext => map.set(`extra||${ext.id}`, { key: `extra||${ext.id}`, id: ext.id, name: ext.name, qty: 0, unit: "", aisle: ext.aisle || "Other", isExtra: true }));
       const grouped = {};
       map.forEach(item => { if (!grouped[item.aisle]) grouped[item.aisle] = []; grouped[item.aisle].push(item); });
@@ -472,7 +636,7 @@
       const container = document.getElementById("shoppingList");
       container.innerHTML = "";
       const aisles = Object.keys(grouped).sort();
-      if (aisles.length === 0) { container.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">Schedule dinners on the calendar or add extra items above to build your shopping list.</div>`; return; }
+      if (aisles.length === 0) { container.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">Schedule dinners or sides on the calendar (or add extra items above) to build your shopping list.</div>`; return; }
       aisles.forEach(aisle => {
         const section = document.createElement("div");
         section.innerHTML = `<div class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border mb-2 ${AISLE_COLORS[aisle] || AISLE_COLORS["Other"]}">${escapeHtml(aisle)}</div>`;
@@ -502,16 +666,28 @@
       document.getElementById("ingredientRows").appendChild(row);
     }
 
-    function openMealModal(meal = null) {
-      document.getElementById("editMealId").value = meal ? meal.id : "";
-      document.getElementById("modalTitle").textContent = meal ? "Edit Meal" : "Add New Meal";
-      document.getElementById("mealNameInput").value = meal ? meal.name : "";
-      document.getElementById("mealCategoryInput").value = meal ? meal.category : "Chicken";
-      document.getElementById("mealTimeInput").value = meal ? (meal.time || "") : "";
-      document.getElementById("deleteMealBtn").classList.toggle("hidden", !meal);
+    function openItemModal(type = "meal", item = null) {
+      document.getElementById("editItemType").value = type;
+      document.getElementById("editMealId").value = item ? item.id : "";
+      const isSide = type === "side";
+      document.getElementById("modalTitle").textContent = item ? (isSide ? "Edit Side Dish" : "Edit Meal") : (isSide ? "Add New Side Dish" : "Add New Meal");
+      document.getElementById("itemNameLabel").textContent = isSide ? "Side Dish Name" : "Meal Name";
+      document.getElementById("mealNameInput").placeholder = isSide ? "e.g., Roasted Carrots" : "e.g., Tacos";
+      document.getElementById("mealNameInput").value = item ? item.name : "";
+      document.getElementById("categoryFieldWrapper").classList.toggle("hidden", isSide);
+      if (!isSide) document.getElementById("mealCategoryInput").value = item ? item.category : "Chicken";
+      document.getElementById("mealTimeInput").value = item ? (item.time || "") : "";
+      document.getElementById("deleteMealBtn").classList.toggle("hidden", !item);
+      document.getElementById("deleteMealBtn").textContent = isSide ? "Delete Side" : "Delete Meal";
+      const saveBtn = document.getElementById("saveModalBtn");
+      saveBtn.textContent = isSide ? "Save Side" : "Save Meal";
+      saveBtn.className = isSide
+        ? "px-4 py-2 text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm transition"
+        : "px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-sm transition";
+
       const rows = document.getElementById("ingredientRows");
       rows.innerHTML = "";
-      if (meal && meal.ingredients.length) meal.ingredients.forEach(ing => addIngredientRow(ing));
+      if (item && item.ingredients.length) item.ingredients.forEach(ing => addIngredientRow(ing));
       else addIngredientRow();
       const modal = document.getElementById("mealModal");
       modal.classList.remove("hidden"); modal.classList.add("flex");
@@ -529,36 +705,65 @@
     document.getElementById("prevWeekBtn").addEventListener("click", () => { currentWeekStart.setDate(currentWeekStart.getDate() - 7); renderAll(); });
     document.getElementById("nextWeekBtn").addEventListener("click", () => { currentWeekStart.setDate(currentWeekStart.getDate() + 7); renderAll(); });
     document.getElementById("todayBtn").addEventListener("click", () => { currentWeekStart = new Date(2026, 11, 28); renderAll(); });
-    document.getElementById("resetWeekBtn").addEventListener("click", () => { if (!confirm("Clear all scheduled dinners for this week?")) return; getWeekDates().forEach(d => delete state.schedule[formatDateKey(d)]); saveState(); renderAll(); showToast("Week cleared."); });
+    document.getElementById("resetWeekBtn").addEventListener("click", () => {
+      if (!confirm("Clear all scheduled dinners and side dishes for this week?")) return;
+      getWeekDates().forEach(d => {
+        const k = formatDateKey(d);
+        delete state.schedule[k];
+        delete state.sideSchedule[k];
+      });
+      saveState(); renderAll(); showToast("Week cleared.");
+    });
     document.getElementById("mealSearch").addEventListener("input", renderMealsBank);
     document.getElementById("categoryFilter").addEventListener("change", renderMealsBank);
+    document.getElementById("sideSearch").addEventListener("input", renderSidesBank);
     document.getElementById("cancelSelectBtn").addEventListener("click", () => { selectedMealIdForMobile = null; updateSelectedBanner(); renderAll(); });
-    document.getElementById("addMealBtn").addEventListener("click", () => openMealModal(null));
+    document.getElementById("cancelSelectSideBtn").addEventListener("click", () => { selectedSideIdForMobile = null; updateSelectedBanner(); renderAll(); });
+    document.getElementById("addMealBtn").addEventListener("click", () => openItemModal("meal", null));
+    document.getElementById("addSideBtn").addEventListener("click", () => openItemModal("side", null));
     document.getElementById("closeModalBtn").addEventListener("click", closeMealModal);
     document.getElementById("cancelModalBtn").addEventListener("click", closeMealModal);
     document.getElementById("addIngredientRowBtn").addEventListener("click", () => addIngredientRow());
 
     document.getElementById("mealForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const id = document.getElementById("editMealId").value || "m_" + Date.now();
+      const type = document.getElementById("editItemType").value;
+      const isSide = type === "side";
+      const id = document.getElementById("editMealId").value || (isSide ? "s_" : "m_") + Date.now();
       const ingredients = [];
       document.querySelectorAll("#ingredientRows .ing-row").forEach(row => {
         const iName = row.querySelector(".ing-name").value.trim();
         if (!iName) return;
         ingredients.push({ name: iName, qty: parseFloat(row.querySelector(".ing-qty").value) || 0, unit: row.querySelector(".ing-unit").value.trim(), aisle: row.querySelector(".ing-aisle").value });
       });
-      const mealObj = { id, name: document.getElementById("mealNameInput").value.trim(), category: document.getElementById("mealCategoryInput").value, time: document.getElementById("mealTimeInput").value.trim(), ingredients };
-      const idx = state.meals.findIndex(m => m.id === id);
-      if (idx >= 0) state.meals[idx] = mealObj; else state.meals.unshift(mealObj);
-      saveState(); closeMealModal(); renderAll(); showToast(idx >= 0 ? "Meal updated!" : "Meal added!");
+
+      if (isSide) {
+        const sideObj = { id, name: document.getElementById("mealNameInput").value.trim(), time: document.getElementById("mealTimeInput").value.trim(), ingredients };
+        const idx = state.sides.findIndex(s => s.id === id);
+        if (idx >= 0) state.sides[idx] = sideObj; else state.sides.unshift(sideObj);
+        saveState(); closeMealModal(); renderAll(); showToast(idx >= 0 ? "Side dish updated!" : "Side dish added!");
+      } else {
+        const mealObj = { id, name: document.getElementById("mealNameInput").value.trim(), category: document.getElementById("mealCategoryInput").value, time: document.getElementById("mealTimeInput").value.trim(), ingredients };
+        const idx = state.meals.findIndex(m => m.id === id);
+        if (idx >= 0) state.meals[idx] = mealObj; else state.meals.unshift(mealObj);
+        saveState(); closeMealModal(); renderAll(); showToast(idx >= 0 ? "Meal updated!" : "Meal added!");
+      }
     });
 
     document.getElementById("deleteMealBtn").addEventListener("click", () => {
+      const type = document.getElementById("editItemType").value;
+      const isSide = type === "side";
       const id = document.getElementById("editMealId").value;
-      if (!id || !confirm("Delete this meal from the bank?")) return;
-      state.meals = state.meals.filter(m => m.id !== id);
-      Object.keys(state.schedule).forEach(k => { if (state.schedule[k] === id) delete state.schedule[k]; });
-      saveState(); closeMealModal(); renderAll(); showToast("Meal deleted.");
+      if (!id || !confirm(isSide ? "Delete this side dish from the bank?" : "Delete this meal from the bank?")) return;
+      if (isSide) {
+        state.sides = state.sides.filter(s => s.id !== id);
+        Object.keys(state.sideSchedule).forEach(k => { if (state.sideSchedule[k] === id) delete state.sideSchedule[k]; });
+        saveState(); closeMealModal(); renderAll(); showToast("Side dish deleted.");
+      } else {
+        state.meals = state.meals.filter(m => m.id !== id);
+        Object.keys(state.schedule).forEach(k => { if (state.schedule[k] === id) delete state.schedule[k]; });
+        saveState(); closeMealModal(); renderAll(); showToast("Meal deleted.");
+      }
     });
 
     document.getElementById("extraItemForm").addEventListener("submit", (e) => {
